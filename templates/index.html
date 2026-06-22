@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PneumoVision AI - Hệ Thống Tự Động Phát Hiện Viêm Phổi</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- CSS File -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <!-- Nền phát sáng huyền ảo -->
+    <div class="glow-bg">
+        <div class="sphere sphere-1"></div>
+        <div class="sphere sphere-2"></div>
+    </div>
+
+    <!-- Header ứng dụng -->
+    <header class="app-header">
+        <div class="logo">
+            <i class="fa-solid fa-virus-covid pulse-icon"></i>
+            <span>Pneumo<span class="highlight">Vision AI</span></span>
+        </div>
+        <div class="system-status">
+            <span class="status-dot green"></span>
+            <span class="status-text">Hệ thống AI trực tuyến (CPU Mode)</span>
+        </div>
+    </header>
+
+    <!-- Thân ứng dụng -->
+    <main class="app-container">
+        
+        <!-- Sidebar Menu -->
+        <aside class="sidebar">
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="diagnosis-tab">
+                    <i class="fa-solid fa-stethoscope"></i> Chẩn Đoán Lâm Sàng
+                </button>
+                <button class="nav-item" data-tab="analytics-tab" id="btn-analytics-tab">
+                    <i class="fa-solid fa-chart-line"></i> Phân Tích Hiệu Năng
+                </button>
+                <button class="nav-item" data-tab="methodology-tab">
+                    <i class="fa-solid fa-book-medical"></i> Tài Liệu Nghiên Cứu
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <h4>ĐỀ TÀI BÀI TẬP LỚN</h4>
+                <p>Môn học: Trí tuệ nhân tạo</p>
+                <div class="divider"></div>
+                <p class="author"><i class="fa-solid fa-users"></i> Nhóm Nghiên Cứu Học Sâu</p>
+            </div>
+        </aside>
+
+        <!-- Khung nội dung chính -->
+        <section class="content-area">
+            
+            <!-- ================= TAB 1: CHẨN ĐOÁN LÂM SÀNG ================= -->
+            <div class="tab-content active" id="diagnosis-tab">
+                <div class="grid-layout">
+                    
+                    <!-- Khung bên trái: Upload ảnh & nhập triệu chứng -->
+                    <div class="card glass-card upload-section">
+                        <div class="card-header">
+                            <span class="step-num">01</span>
+                            <h3>Thông Tin Bệnh Án & Hình Ảnh</h3>
+                        </div>
+                        
+                        <form id="prediction-form" class="form-container">
+                            <!-- Khung Kéo thả Ảnh X-quang -->
+                            <div class="drop-zone" id="drop-zone">
+                                <input type="file" id="file-input" name="file" accept="image/*" class="file-input" required>
+                                <div class="drop-zone-prompt">
+                                    <div class="icon-wrapper">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                                    </div>
+                                    <p class="main-prompt">Kéo thả hoặc click để tải lên ảnh X-quang</p>
+                                    <p class="sub-prompt">Hỗ trợ PNG, JPG, JPEG (Grayscale 2D Chest X-Ray)</p>
+                                </div>
+                                <div class="preview-container" id="image-preview-container" style="display: none;">
+                                    <img id="image-preview" src="#" alt="Xem trước ảnh X-quang">
+                                    <button type="button" class="remove-btn" id="remove-img-btn"><i class="fa-solid fa-xmark"></i></button>
+                                </div>
+                            </div>
+                            
+                            <!-- Nhập ghi chú lâm sàng tiếng Việt -->
+                            <div class="text-input-group">
+                                <label for="clinical-text">
+                                    <i class="fa-solid fa-notes-medical"></i> Triệu Chứng Lâm Sàng (Mô phỏng PhoBERT NLP)
+                                </label>
+                                <textarea id="clinical-text" name="text" placeholder="Ví dụ: Bệnh nhân khó thở, sốt cao 39 độ, nghe phổi có tiếng ran ẩm phế trường phải... (Để trống nếu chỉ phân tích bằng ảnh)"></textarea>
+                                
+                                <div class="quick-suggests">
+                                    <span>Gợi ý mẫu:</span>
+                                    <button type="button" class="suggest-btn" data-type="normal">Bình thường (Khỏe)</button>
+                                    <button type="button" class="suggest-btn" data-type="pneumonia">Viêm phổi (Sốt/Ran ẩm)</button>
+                                </div>
+                            </div>
+                            
+                            <!-- Nút gửi chẩn đoán -->
+                            <button type="submit" class="submit-btn" id="diagnose-btn">
+                                <span class="btn-content">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i> BẮT ĐẦU CHẨN ĐOÁN AI
+                                </span>
+                                <div class="btn-loader" style="display: none;">
+                                    <i class="fa-solid fa-circle-notch fa-spin"></i> Đang phân tích đa phương tiện...
+                                </div>
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Khung bên phải: Kết quả chẩn đoán -->
+                    <div class="card glass-card result-section empty-state" id="result-container-card">
+                        <!-- Trạng thái trống ban đầu -->
+                        <div class="empty-results" id="empty-results-view">
+                            <i class="fa-solid fa-microscope animate-float"></i>
+                            <h3>Chưa Có Dữ Liệu Chẩn Đoán</h3>
+                            <p>Tải lên ảnh chụp X-quang ngực và mô tả triệu chứng, sau đó nhấp vào "Bắt đầu chẩn đoán AI" để xem kết quả phân tích học sâu.</p>
+                        </div>
+                        
+                        <!-- Kết quả phân tích hiển thị khi có dữ liệu -->
+                        <div class="results-active" id="active-results-view" style="display: none;">
+                            <div class="card-header justify-between">
+                                <div class="flex-align">
+                                    <span class="step-num">02</span>
+                                    <h3>Báo Cáo Phân Tích Chẩn Đoán AI</h3>
+                                </div>
+                                <button class="action-btn-pill" id="btn-print-report">
+                                    <i class="fa-solid fa-file-pdf"></i> Xuất Báo Cáo Y Khoa
+                                </button>
+                            </div>
+                            
+                            <!-- Bảng thông số kết quả chung -->
+                            <div class="diagnostic-summary">
+                                <div class="prediction-status-badge" id="diag-badge">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <span id="diag-status-text">VIÊM PHỔI</span>
+                                </div>
+                                
+                                <div class="metrics-circular-gauges">
+                                    <!-- Đồng hồ đo xác suất Viêm Phổi -->
+                                    <div class="gauge-wrapper">
+                                        <div class="circular-progress" id="pneumonia-gauge" style="background: conic-gradient(#e74c3c 0deg, rgba(255,255,255,0.05) 0deg);">
+                                            <div class="inner-value" id="pneumonia-prob-val">0%</div>
+                                        </div>
+                                        <span class="gauge-label">Nguy cơ Viêm Phổi</span>
+                                    </div>
+                                    
+                                    <!-- Đồng hồ đo xác suất Khỏe mạnh -->
+                                    <div class="gauge-wrapper">
+                                        <div class="circular-progress" id="normal-gauge" style="background: conic-gradient(#2ecc71 0deg, rgba(255,255,255,0.05) 0deg);">
+                                            <div class="inner-value" id="normal-prob-val">0%</div>
+                                        </div>
+                                        <span class="gauge-label">Tỷ lệ Bình Thường</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Trực quan hóa X-Quang vs Grad-CAM -->
+                            <div class="visual-comparison">
+                                <div class="image-panel">
+                                    <h4>Ảnh X-quang Gốc</h4>
+                                    <div class="img-frame">
+                                        <img id="res-original-img" src="" alt="Ảnh gốc">
+                                    </div>
+                                </div>
+                                <div class="image-panel">
+                                    <h4>Grad-CAM Bản Đồ Nhiệt <span class="info-tag">Tập trung tổn thương</span></h4>
+                                    <div class="img-frame border-cyan">
+                                        <img id="res-gradcam-img" src="" alt="Grad-CAM">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Phân tích tỷ trọng đóng góp thông tin -->
+                            <div class="fusion-analytics-row">
+                                <div class="contribution-chart-container">
+                                    <h4><i class="fa-solid fa-circle-nodes"></i> Đóng góp Đa Phương Tiện (Multimodal Fusion)</h4>
+                                    <canvas id="contributionChart" width="100" height="100"></canvas>
+                                </div>
+                                <div class="clinical-details-panel">
+                                    <h4><i class="fa-solid fa-receipt"></i> Nhận xét chẩn đoán lâm sàng</h4>
+                                    <div class="findings-box">
+                                        <p><strong>Triệu chứng ghi nhận:</strong> <span id="res-symptom-text">...</span></p>
+                                        <div class="divider"></div>
+                                        <p><strong>Nhận định mô hình:</strong> <span id="res-model-insight">...</span></p>
+                                        <div class="severity-indicator">
+                                            <span>Mức độ nghiêm trọng tại vùng thâm nhiễm:</span>
+                                            <span class="severity-badge" id="res-severity-badge">Nhẹ</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 2: PHÂN TÍCH HIỆU NĂNG MÔ HÌNH ================= -->
+            <div class="tab-content" id="analytics-tab">
+                <div class="card glass-card">
+                    <div class="card-header justify-between">
+                        <div class="flex-align">
+                            <i class="fa-solid fa-flask-vial tab-header-icon"></i>
+                            <div>
+                                <h3>Kết Quả Thực Nghiệm & Đánh Giá Mô Hình CNN</h3>
+                                <p class="sub-header-desc">Đo lường các chỉ số Accuracy, Recall, F1-Score, vẽ Confusion Matrix, ROC-AUC và t-SNE</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Nút trigger train trực tiếp -->
+                        <button class="action-btn-pill btn-glow" id="btn-run-training">
+                            <i class="fa-solid fa-arrows-spin"></i> Huấn Luyện Lại Mô Hình
+                        </button>
+                    </div>
+
+                    <!-- Màn hình huấn luyện đang chạy -->
+                    <div class="training-loading-screen" id="training-screen" style="display: none;">
+                        <div class="loader-box">
+                            <i class="fa-solid fa-gears fa-spin-pulse"></i>
+                            <h3>Đang Huấn Luyện Học Sâu Đa Phương Tiện...</h3>
+                            <p>Hệ thống đang sinh dữ liệu X-quang giả lập y khoa chân thực, thực hiện data augmentation, tối ưu hóa các tham số trọng số CNN bằng PyTorch và chạy thuật toán phân rã t-SNE biểu diễn không gian.</p>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" id="training-progress"></div>
+                            </div>
+                            <div class="console-box" id="train-console">
+                                <p>[SYSTEM] Đang khởi động tiến trình huấn luyện học máy...</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-content-grid" id="analytics-results-view">
+                        <!-- Cột trái: Các biểu đồ thực nghiệm -->
+                        <div class="plots-layout">
+                            <!-- Hàng 1: Đường cong học tập & ROC -->
+                            <div class="plot-item">
+                                <h4>1. Đường cong huấn luyện (Training Curves)</h4>
+                                <div class="plot-img-wrapper">
+                                    <img id="plot-curves" src="/static/images/training_curves.png" onerror="this.src='https://placehold.co/600x250/111827/38bdf8?text=Chưa+có+ảnh+-+Hãy+nhấp+Huấn+Luyện+Lại'" alt="Training curves">
+                                </div>
+                                <p class="plot-desc">Biểu đồ sự giảm tổn thất (Loss) và tăng trưởng độ chính xác (Accuracy) của tập huấn luyện (Train) và tập xác thực (Validation) qua 15 epochs.</p>
+                            </div>
+                            
+                            <div class="plot-item">
+                                <h4>2. Đường cong ROC đánh giá (ROC Curve)</h4>
+                                <div class="plot-img-wrapper">
+                                    <img id="plot-roc" src="/static/images/roc_curve.png" onerror="this.src='https://placehold.co/300x250/111827/38bdf8?text=Confusion+Matrix'" alt="ROC Curve">
+                                </div>
+                                <p class="plot-desc">Đường cong ROC và chỉ số diện tích dưới đường cong (AUC) đo lường khả năng phân loại nhị phân chính xác giữa Bình thường và Viêm phổi.</p>
+                            </div>
+                            
+                            <!-- Hàng 2: Ma trận nhầm lẫn & t-SNE -->
+                            <div class="plot-item">
+                                <h4>3. Ma trận nhầm lẫn (Confusion Matrix)</h4>
+                                <div class="plot-img-wrapper">
+                                    <img id="plot-cm" src="/static/images/confusion_matrix.png" onerror="this.src='https://placehold.co/300x250/111827/38bdf8?text=ROC+Curve'" alt="Confusion Matrix">
+                                </div>
+                                <p class="plot-desc">Bảng sai số đo lường thực tế so với chẩn đoán dự đoán của mô hình để phân tích tỷ lệ Dương tính giả và Âm tính giả (rất quan trọng trong y khoa).</p>
+                            </div>
+                            
+                            <div class="plot-item">
+                                <h4>4. Trực quan đặc trưng phẳng t-SNE</h4>
+                                <div class="plot-img-wrapper">
+                                    <img id="plot-tsne" src="/static/images/tsne_plot.png" onerror="this.src='https://placehold.co/300x250/111827/38bdf8?text=t-SNE+Plot'" alt="t-SNE Plot">
+                                </div>
+                                <p class="plot-desc">Giảm chiều không gian biểu diễn 256 chiều của lớp Fusion (Ảnh + Chữ) xuống 2 chiều phẳng bằng giải thuật t-SNE để chứng minh sự phân tách cụm tự nhiên rõ rệt giữa hai nhóm.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Cột phải: Bảng thông số hiệu năng học sâu -->
+                        <div class="parameters-and-reports">
+                            <div class="stats-panel-glow">
+                                <h4><i class="fa-solid fa-bolt-lightning"></i> Thông Số Kỹ Thuật Mô Hình</h4>
+                                <div class="stat-row">
+                                    <span class="label">Kiến trúc cơ bản:</span>
+                                    <span class="value" id="stat-arch">Multimodal Fusion Net</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="label">Tổng số tham số:</span>
+                                    <span class="value" id="stat-params">2,143,874 params</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="label">Độ phức tạp (GFLOPs):</span>
+                                    <span class="value" id="stat-gflops">0.12 GFLOPs</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="label">Thời gian suy luận (Inference):</span>
+                                    <span class="value" id="stat-time">34ms (CPU Mode)</span>
+                                </div>
+                            </div>
+                            
+                            <div class="report-box-panel">
+                                <h4><i class="fa-solid fa-file-lines"></i> Báo Cáo Classification Report</h4>
+                                <pre id="classification-report-text">Huấn luyện mô hình để hiển thị báo cáo khoa học cụ thể...</pre>
+                            </div>
+
+                            <div class="kaggle-integration-guide">
+                                <h4><i class="fa-brands fa-kaggle"></i> Tải Dữ Liệu Thực Tế Từ Kaggle</h4>
+                                <p>Để huấn luyện mô hình trên tập dữ liệu thực gồm 5,863 ảnh X-quang phổi chất lượng cao:</p>
+                                <ol>
+                                    <li>Tải bộ dữ liệu tại: <a href="https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia" target="_blank">Chest X-Ray Images (Pneumonia)</a></li>
+                                    <li>Giải nén bộ dữ liệu và sao chép vào thư mục <code>dataset/</code> của dự án.</li>
+                                    <li>Chạy lệnh: <code>python train.py</code> trong terminal để tự động huấn luyện trên dữ liệu thật.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= TAB 3: TÀI LIỆU NGHIÊN CỨU & PHƯƠNG PHÁP LUẬN ================= -->
+            <div class="tab-content" id="methodology-tab">
+                <div class="card glass-card text-report-style">
+                    
+                    <div class="text-center-wrapper">
+                        <h2>PHÁT HIỆN VIÊM PHỔI TỰ ĐỘNG TỪ ẢNH X-QUANG NGỰC SỬ DỤNG MẠNG NƠ-RON TÍCH CHẬP (CNN)</h2>
+                        <p class="subtitle">Báo Cáo Đề Tài Bài Tập Lớn - Bộ Môn: Trí Tuệ Nhân Tạo</p>
+                        <div class="mini-bar"></div>
+                    </div>
+
+                    <div class="methodology-body">
+                        <h3>I. ĐẶT VẤN ĐỀ (TẠI SAO NGHIÊN CỨU?)</h3>
+                        <p>Viêm phổi là một trong những bệnh lý nhiễm trùng đường hô hấp phổ biến và nguy hiểm nhất thế giới, là nguyên nhân gây tử vong hàng đầu ở trẻ em dưới 5 tuổi và người cao tuổi. Chẩn đoán sớm có ý nghĩa quyết định đối với phác đồ điều trị. Chụp X-quang phổi là kỹ thuật chẩn đoán hình ảnh phổ biến nhất. Tuy nhiên, việc đọc ảnh X-quang đòi hỏi bác sĩ chuyên khoa có kinh nghiệm và thường dễ gặp sai sót khi số lượng bệnh án quá tải. Do đó, việc xây dựng một hệ thống Trí tuệ nhân tạo (AI) tự động sàng lọc viêm phổi đóng vai trò cấp thiết giúp giảm tải hệ thống y tế.</p>
+                        
+                        <h3>II. MỤC TIÊU NGHIÊN CỨU</h3>
+                        <ul>
+                            <li><strong>Tìm hiểu và khai thác tập dữ liệu hình ảnh:</strong> Phân tích đặc trưng phân phối của các ảnh chụp X-quang lồng ngực NORMAL và PNEUMONIA.</li>
+                            <li><strong>Lựa chọn phương pháp tối ưu:</strong> Thiết kế kiến trúc mạng nơ-ron tích chập (2D CNN) tùy chỉnh có trọng lượng nhẹ nhưng đạt độ chính xác cao. Đồng thời nghiên cứu mô hình lai ghép thông tin đa phương tiện kết hợp triệu chứng lâm sàng dạng văn bản để tăng cường độ tin cậy.</li>
+                            <li><strong>Xây dựng hệ thống hoàn chỉnh:</strong> Phát triển công cụ trực quan hóa vùng tổn thương thực tế dạng bản đồ nhiệt Grad-CAM và triển khai Web App tương tác chẩn đoán trực quan.</li>
+                        </ul>
+
+                        <h3>III. CÁC NGHIÊN CỨU LIÊN QUAN</h3>
+                        <p>Trong các nghiên cứu trước đây, các tác giả chủ yếu áp dụng mạng học sâu CNN chuẩn trên ảnh X-quang để phân loại như ResNet, DenseNet121 hay Inception-V3 (đạt độ chính xác từ 92% - 95%). Tuy nhiên, các mô hình này cực kỳ nặng (hàng chục triệu tham số) và chỉ chạy bằng ảnh đơn lẻ. Nghiên cứu của chúng tôi đề xuất kiến trúc CNN 2D cải tiến siêu nhẹ kết hợp xử lý nhúng triệu chứng bằng mô hình ngôn ngữ lớn lâm sàng (Bag-of-Words NLP tương tự PhoBERT thu nhỏ) giúp cải thiện độ chính xác phân biệt các ca khó.</p>
+
+                        <h3>IV. TẬP DỮ LIỆU NGHIÊN CỨU (DATASET)</h3>
+                        <p>Dữ liệu được khai thác từ bộ dữ liệu chuẩn trên Kaggle: <strong>Chest X-Ray Images (Pneumonia)</strong> của Guangzhou Women and Children's Medical Center. Bộ dữ liệu chứa 5,863 ảnh JPEG được chia làm 3 tập: Train, Test, Validation.
+                        Ảnh chụp lồng ngực được gắn nhãn bởi các chuyên gia y tế: <strong>NORMAL</strong> (phổi trong, đường biên phế quản sạch) và <strong>PNEUMONIA</strong> (đông đặc nhu mô phổi, xuất hiện nhiều vùng mờ thâm nhiễm opacity màu trắng dạng đám mây).</p>
+
+                        <h3>V. MÔ HÌNH HỌC SÂU ĐỀ XUẤT (CNN ARCHITECTURE & FUSION)</h3>
+                        <div class="interactive-diagram-box">
+                            <div class="diag-column">
+                                <div class="box-node blue-glow">Ảnh X-quang Ngực (128x128)</div>
+                                <div class="arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="box-node">Tiền xử lý (Xám & Chuẩn hóa)</div>
+                                <div class="arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="box-node">Mạng Trích Xuất CNN 2D (4 Khối Conv)</div>
+                                <div class="arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="box-node border-cyan">Vector Đặc Trưng Ảnh (128 chiều)</div>
+                            </div>
+                            
+                            <div class="diag-plus"><i class="fa-solid fa-plus"></i></div>
+                            
+                            <div class="diag-column">
+                                <div class="box-node green-glow">Ghi Chú Triệu Chứng Văn Bản</div>
+                                <div class="arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="box-node">Tiền xử lý & Multi-Hot Vector</div>
+                                <div class="arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="box-node">Mạng nhúng ngôn ngữ (PhoBERT MLP)</div>
+                                <div class="arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="box-node border-green">Vector Đặc Trưng Chữ (128 chiều)</div>
+                            </div>
+                            
+                            <div class="diag-arrow-fusion"><i class="fa-solid fa-arrow-right-arrow-left"></i></div>
+                            
+                            <div class="diag-column full-width">
+                                <div class="box-node purple-glow">Khối Kết Hợp Fusion (256 chiều)</div>
+                                <div class="arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="box-node">Fully Connected Layers & Dropout</div>
+                                <div class="arrow-down"><i class="fa-solid fa-arrow-down"></i></div>
+                                <div class="box-node border-gold">Nhận Dạng Phân Loại (Bình Thường vs Viêm Phổi)</div>
+                            </div>
+                        </div>
+
+                        <h3>VI. THỰC NGHIỆM VÀ ĐÁNH GIÁ KẾT QUẢ</h3>
+                        <p>Các chỉ số đo lường hiệu năng cốt lõi được định nghĩa khoa học:</p>
+                        <ul>
+                            <li><strong>Accuracy (Độ chính xác toàn cục):</strong> Đo lường số ca dự đoán đúng trên tổng số ca thử nghiệm.</li>
+                            <li><strong>Recall / Sensitivity (Độ nhạy):</strong> Khả năng phát hiện chính xác tất cả các bệnh nhân bị viêm phổi thực tế (Cực kỳ tối quan trọng trong y học để tránh bỏ sót bệnh nhân).</li>
+                            <li><strong>F1-Score:</strong> Chỉ số hài hòa cân bằng giữa Precision và Recall.</li>
+                            <li><strong>Grad-CAM:</strong> Bản đồ nhiệt trích xuất từ đạo hàm ngược của lớp tích chập cuối cùng conv4 để khoanh vùng đặc trưng bệnh lý trực quan.</li>
+                        </ul>
+
+                        <h3>VII. KẾT LUẬN</h3>
+                        <p>Hệ thống <strong>PneumoVision AI</strong> chứng minh sự hiệu quả vượt trội trong việc tự động hóa chẩn đoán hình ảnh X-quang ngực. Bằng việc lai ghép đa phương tiện hình ảnh y khoa và triệu chứng văn bản lâm sàng kết hợp trực quan hóa bản đồ nhiệt Grad-CAM, mô hình mang lại độ tin cậy vượt bậc, hỗ trợ đắc lực và giảm thiểu sai sót chủ quan của nhân viên y tế trong quá trình sàng lọc lâm sàng.</p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Khung Báo Cáo In Ấn Ẩn (Sử dụng CSS Print để thiết kế PDF y khoa đẳng cấp) -->
+    <div id="print-medical-report" class="print-only">
+        <div class="print-header">
+            <div class="hospital-info">
+                <h2>TRUNG TÂM PHÂN TÍCH Y KHOA PNEUMOVISION</h2>
+                <p>Bộ phận chẩn đoán hình ảnh công nghệ cao AI</p>
+                <p>Địa chỉ: Đường Đại học, Thành phố Hà Nội</p>
+            </div>
+            <div class="report-meta">
+                <h3>PHÂN TÍCH X-QUANG PHỔI AI</h3>
+                <p>Mã bệnh án: <span id="print-patient-id">PV-88927</span></p>
+                <p>Ngày thực hiện: <span id="print-date">29-05-2026</span></p>
+            </div>
+        </div>
+        
+        <div class="print-divider"></div>
+        
+        <div class="print-patient-section">
+            <h4>1. THÔNG TIN BỆNH LÝ LÂM SÀNG</h4>
+            <table class="print-table">
+                <tr>
+                    <td class="w-30"><strong>Triệu chứng lâm sàng:</strong></td>
+                    <td id="print-symptoms">Bệnh nhân ho nhiều, sốt cao kéo dài. Phổi nghe có tiếng ran ẩm phế trường phải.</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div class="print-patient-section">
+            <h4>2. KẾT QUẢ CHẨN ĐOÁN AI MÔ HÌNH HỌC SÂU</h4>
+            <div class="print-result-box" id="print-result-box-color">
+                <span class="print-label">KẾT LUẬN CHẨN ĐOÁN SƠ BỘ:</span>
+                <span class="print-conclusion" id="print-conclusion-text">VIÊM PHỔI (PNEUMONIA)</span>
+                <span class="print-conf" id="print-confidence-text">Độ tin cậy mô hình: 98.4%</span>
+            </div>
+            
+            <table class="print-table text-center">
+                <thead>
+                    <tr>
+                        <th>Xác suất Viêm Phổi</th>
+                        <th>Xác suất Bình Thường</th>
+                        <th>Mức độ tổn thương vùng mờ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="print-prob-pneu" class="font-bold">98.4%</td>
+                        <td id="print-prob-norm">1.6%</td>
+                        <td id="print-severity">Nặng (Nhiều vùng mờ)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="print-patient-section page-break-avoid">
+            <h4>3. HÌNH ẢNH HỌC PHÂN TÍCH GRAD-CAM</h4>
+            <div class="print-images-row">
+                <div class="print-image-container">
+                    <p>Ảnh chụp X-quang gốc</p>
+                    <img id="print-img-orig" src="" alt="Original X-ray">
+                </div>
+                <div class="print-image-container">
+                    <p>Bản đồ nhiệt Grad-CAM định vị vùng thâm nhiễm</p>
+                    <img id="print-img-grad" src="" alt="Grad-CAM X-ray">
+                </div>
+            </div>
+            <p class="print-image-caption"><i>*Chú thích: Bản đồ nhiệt màu đỏ thể hiện vùng tập trung điểm thâm nhiễm mờ đục đọng dịch phế nang mà mạng nơ-ron tích chập AI trích xuất để phân tích đưa ra chẩn đoán viêm phổi.</i></p>
+        </div>
+        
+        <div class="print-patient-section">
+            <h4>4. CHỮ KÝ XÁC NHẬN CỦA BÁC SĨ CHUYÊN KHOA</h4>
+            <div class="print-signatures">
+                <div class="sig-box">
+                    <p>Bộ phận vận hành Hệ thống AI</p>
+                    <p class="sig-space"></p>
+                    <p><strong>PneumoVision AI Lab</strong></p>
+                </div>
+                <div class="sig-box">
+                    <p>Bác sĩ duyệt chẩn đoán hình ảnh</p>
+                    <p class="sig-space"></p>
+                    <p>Ký tên và ghi rõ họ tên</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS File -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

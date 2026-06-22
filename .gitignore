@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Large files & datasets
+chest-xray-pneumonia.zip
+dataset/
+real_dataset/
+*.zip
+*.tar
+*.gz
+
+# Virtual Environment
+venv/
+.venv/
+env/
+ENV/
+
+# IDE files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
